@@ -1,6 +1,5 @@
 /**
- * All site copy in one place. Edit text here without touching the layout.
- * Everything below is filler for now (sample projects, placeholder contact details).
+ * all site info
  */
 import { ChartLine, ClipboardList, HardHat, TrafficCone, type LucideIcon } from 'lucide-react'
 import type { ArtName } from '@/lib/line-art'
@@ -15,10 +14,10 @@ export const NAV_LINKS = [
 
 // TODO: replace with real contact details before launch
 export const CONTACT = {
-  phone: '(555) 014-2290',
-  email: 'hello@edgepoint.example',
-  hours: 'Mon to Fri, 7 am to 5 pm',
-  area: 'The greater metro region',
+  phone: '(336) 954-6329',
+  email: 'edgepoint_bg@outlook.com',
+  hours: 'Mon to Fri, 8 am to 5 pm',
+  area: 'Southeast',
 }
 
 // TODO: replace with Edgepoint's real profiles
@@ -29,16 +28,16 @@ export const SOCIAL_LINKS = [
 
 export const HERO = {
   lines: ['Precision at', 'every edge.'],
-  lede: 'Edgepoint is a general contractor for commercial and residential construction. We plan with care, build with precision and keep you informed from first survey to final walkthrough.',
+  lede: 'Edgepoint is a specialty contractor for commercial construction. We plan with care, build with precision and keep you informed from first survey to final walkthrough.',
 }
 
 export const TICKER_WORDS = [
-  'General contracting',
+  'Specialty contracting',
   'Design-build',
   'Pre-construction',
   'Interiors and renovation',
-  'Site work and concrete',
-  'Construction management',
+  'Built on precision',
+  'Driven by trust',
 ]
 
 export interface Service {
@@ -50,71 +49,75 @@ export interface Service {
 
 export const SERVICES: Service[] = [
   {
-    title: 'General contracting',
-    description: 'We run the whole job: trades, schedule, budget and quality, with one accountable point of contact.',
-    bullets: ['Subcontractor management', 'Scheduling and cost control', 'Quality inspections', 'Closeout and warranty'],
+    title: 'Interior Framing',
+    description: 'Precise, code-compliant framing that sets the structure for every interior space.',
+    bullets: ['Metal stud framing', 'Ceiling framing', 'Door & window framing', 'Blocking & backing for fixtures', 'Shaft walls'],
     art: 'gc',
   },
   {
-    title: 'Design-build',
-    description: 'Design and construction under one contract, so decisions move faster and budgets stay honest.',
-    bullets: ['Architect and engineer coordination', 'Early cost modeling', 'Permitting support', 'Single point of responsibility'],
+    title: 'Exterior Framing',
+    description: 'Strong, square building envelopes framed to spec and ready for finish.',
+    bullets: ['Load-bearing & non-load-bearing walls', 'Curtain Wall Framing', 'Door & window framing', 'Head-of-wall Deflection Systems', 'Bridging & Bracing', 'Rainscreen Framing'],
     art: 'db',
   },
   {
-    title: 'Pre-construction',
-    description: 'Budgets, schedules and constructability reviews, settled before ground breaks.',
-    bullets: ['Estimating and value engineering', 'Feasibility studies', 'Phasing plans', 'Procurement strategy'],
+    title: 'Interior Finishing',
+    description: 'Clean, durable finishes that turn framed space into a finished one.',
+    bullets: ['Drywall hanging, taping, & finishing', 'Acoustical & suspended ceiling systems', 'Insulation', 'Trim, casing, & finish', 'Patching repairs & surface prep'],
     art: 'pre',
   },
   {
-    title: 'Interiors and renovation',
-    description: 'Tenant improvements, remodels and fit-outs, delivered around the people who use the space.',
-    bullets: ['Tenant improvements', 'Occupied-space phasing', 'Finishes and millwork', 'MEP upgrades'],
+    title: 'Exterior Finishing',
+    description: 'Weather-tight exteriors build to protect the structure and look sharp for years',
+    bullets: ['Siding', 'EIFS & stucco systems', 'Air & weather barrier installation', 'Flashing, trim, & soffit', 'Sealants & joint treatment'],
     art: 'ti',
   },
   {
-    title: 'Site work and concrete',
+    title: 'Extra Slot',
     description: 'Excavation, foundations and flatwork that give every structure a true start.',
-    bullets: ['Grading and excavation', 'Foundations and footings', 'Slabs and flatwork', 'Utility coordination'],
+    bullets: ['Siding', 'EIFS & stucco systems', 'Air & weather barrier installation', 'Flashing, trim, & soffit', 'Sealants & joint treatment'],
     art: 'site',
   },
 ]
 
-export type ProjectStatus = 'completed' | 'in-progress' | 'pre-construction'
-
 export interface Project {
   title: string
   description: string
-  status: ProjectStatus
-  facts: string[]
+  scope: string[]
   art: ArtName
-  wide?: boolean
 }
 
-// Sample projects to set the layout. Replace with real work as it comes in.
+// The kinds of buildings we work on, one tile each. Placeholder copy, edit freely.
 export const PROJECTS: Project[] = [
   {
-    title: 'Harbor Line Offices',
-    description: 'Two-floor commercial interior fit-out with a new curtain-wall entry and rooftop mechanical upgrades.',
-    status: 'completed',
-    facts: ['Commercial', '18,000 sq ft', '2025'],
-    art: 'office',
-    wide: true,
+    title: 'Data Centers',
+    description: 'Framing and finishes for white space, support rooms and offices, built to tight schedules and tighter tolerances.',
+    scope: ['Secure partitions', 'Shaft walls', 'Fast-track schedules'],
+    art: 'datacenter',
   },
   {
-    title: 'Ridge House',
-    description: 'Custom hillside home with a cantilevered upper level.',
-    status: 'in-progress',
-    facts: ['Residential', '4,200 sq ft', '2026'],
-    art: 'house',
+    title: 'Pharmaceutical Buildings',
+    description: 'Clean, durable interiors for labs and production suites, where finish quality is part of the spec.',
+    scope: ['Labs', 'Cleanroom walls', 'Ceiling systems'],
+    art: 'pharma',
   },
   {
-    title: 'Northgate Retail Shell',
-    description: 'Ground-up single-story retail shell for four tenants.',
-    status: 'pre-construction',
-    facts: ['Commercial', '12,500 sq ft', '2027'],
-    art: 'retail',
+    title: 'Manufacturing Plants',
+    description: 'Office build-outs, partitions and exterior framing, phased around a plant that stays in production.',
+    scope: ['Plant offices', 'Partitions', 'Exterior framing'],
+    art: 'plant',
+  },
+  {
+    title: 'Distribution Centers',
+    description: 'Office pods, break rooms and tall demising walls, framed and finished at warehouse scale.',
+    scope: ['Office pods', 'Tall walls', 'Fire-rated assemblies'],
+    art: 'warehouse',
+  },
+  {
+    title: 'Small Scale Retail Projects',
+    description: 'Storefronts and tenant fit-outs, finished clean and ready to open on schedule.',
+    scope: ['Tenant fit-outs', 'Storefronts', 'Quick turnarounds'],
+    art: 'shop',
   },
 ]
 
@@ -132,7 +135,7 @@ export const SAFETY_PILLARS: SafetyPillar[] = [
 ]
 
 export const ABOUT_STATEMENT =
-  'Edgepoint was founded to bring a sharper standard to construction: clear plans, honest numbers and craftsmanship that holds up for decades. We are a new firm with seasoned hands, and we treat every project like the one that defines us.'
+  'Edgepoint was founded to bring a sharper standard to construction: clear plans, honest numbers, and craftsmanship that holds up for decades. We are a new firm with seasoned hands, and we treat every project like the one that defines us.'
 
 export const VALUES = [
   { title: 'Precision', text: 'Measured twice, built once. Tolerances matter on every trade.' },

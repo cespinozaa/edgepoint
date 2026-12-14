@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 import { LineArt } from '@/components/line-art'
 import { PillButton } from '@/components/pill-button'
 import { Sheet, SheetTitle } from '@/components/sheet'
-import { PROJECTS, type Project, type ProjectStatus } from '@/content'
+import { PROJECTS, type Project } from '@/content'
 import { useFinePointer, usePrefersReducedMotion } from '@/hooks/use-media-query'
 import { reveal } from '@/lib/reveal'
 import { cn } from '@/lib/utils'
@@ -18,15 +18,14 @@ export function Projects() {
             We are a young firm, so every project gets our full attention. Here is where we have started, and where we
             are headed next.
           </p>
-          <p className="mt-3.5 text-[13px] text-white/45">Sample projects shown to set the layout.</p>
         </motion.div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {PROJECTS.map((p, i) => (
-          <ProjectCard key={p.title} project={p} step={i % 2} />
+          <ProjectCard key={p.title} project={p} index={i} />
         ))}
-        <TiltCard step={1} className="justify-between gap-10 border-transparent bg-brand p-[30px] sm:col-span-2">
+        <TiltCard step={2} className="justify-between gap-10 border-transparent bg-brand p-[30px]">
           <svg viewBox="0 0 64 64" aria-hidden="true" className="size-16 fill-none stroke-white stroke-[1.2]">
             <path d="M2 2h60v60H2z" strokeDasharray="4 4" opacity=".55" />
             <path d="M32 18v28M18 32h28" />
@@ -47,27 +46,17 @@ export function Projects() {
   )
 }
 
-const STATUS: Record<ProjectStatus, { label: string; dot: string }> = {
-  completed: { label: 'Completed', dot: 'bg-white' },
-  'in-progress': { label: 'In progress', dot: 'bg-brand-bright status-ping' },
-  'pre-construction': { label: 'Pre-construction', dot: 'border border-white' },
-}
-
-function ProjectCard({ project, step }: { project: Project; step: number }) {
-  const status = STATUS[project.status]
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <TiltCard step={step} glow className={cn(project.wide && 'sm:col-span-2')}>
+    <TiltCard step={index % 3} glow>
       <LineArt name={project.art} className="h-[220px] px-7 pt-7 sm:h-[clamp(220px,24vw,330px)]" />
-      <div className="mt-auto grid gap-2 px-[26px] pt-[22px] pb-[26px]">
-        <span className="inline-flex items-center gap-2 text-[13px] text-white/72">
-          <i className={cn('size-2 rounded-full', status.dot)} />
-          {status.label}
-        </span>
+      <div className="grid gap-2 px-[26px] pt-[22px] pb-[26px]">
+        <span className="font-mono text-[13px] text-white/50">{String(index + 1).padStart(2, '0')}</span>
         <h3 className="text-[clamp(22px,2vw,28px)]">{project.title}</h3>
         <p className="text-[15px] text-white/62">{project.description}</p>
         <ul className="mt-1 flex flex-wrap gap-x-[18px] gap-y-1 text-[13px] text-white/48">
-          {project.facts.map((f) => (
-            <li key={f}>{f}</li>
+          {project.scope.map((s) => (
+            <li key={s}>{s}</li>
           ))}
         </ul>
       </div>
