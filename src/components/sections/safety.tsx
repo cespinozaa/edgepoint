@@ -11,10 +11,10 @@ export function Safety() {
       className="grid items-start gap-[clamp(32px,6vw,96px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
     >
       <div>
-        <SheetTitle>Safety is the first thing we build.</SheetTitle>
+        <SheetTitle>Safety isn't just a step. It's the standard.</SheetTitle>
         <motion.p {...reveal(1)} className="mt-6 max-w-[36em] text-[17px] text-mute">
-          Every site runs on a written safety plan, daily briefings and a crew that is empowered to stop work when
-          something is not right.
+          Every site runs on a written safety plan, daily briefings, and a crew that is empowered to stop work when
+          something isn't right.
         </motion.p>
       </div>
 

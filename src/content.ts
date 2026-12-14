@@ -15,10 +15,20 @@ export const NAV_LINKS = [
 // TODO: replace with real contact details before launch
 export const CONTACT = {
   phone: '(336) 954-6329',
-  email: 'edgepoint_bg@outlook.com',
+  email: 'info@edgepointbg.com',
   hours: 'Mon to Fri, 8 am to 5 pm',
-  area: 'Southeast',
+  area: 'North Carolina',
 }
+
+// TODO: replace with the president's real name
+export const PRESIDENT = {
+  name: 'Alvaro Espinoza',
+  title: 'President',
+}
+
+// TODO: set to the real office. Placeholder near Greensboro (336 area code).
+// Shown as a pulse on the service area map.
+export const HOME_BASE = { lat: 36.07, lon: -79.79 }
 
 // TODO: replace with Edgepoint's real profiles
 export const SOCIAL_LINKS = [
@@ -129,8 +139,8 @@ export interface SafetyPillar {
 
 export const SAFETY_PILLARS: SafetyPillar[] = [
   { title: 'Plan before work', text: 'Site-specific safety plans and hazard reviews before we mobilize.', icon: ClipboardList },
-  { title: 'Brief every day', text: "Morning huddles cover the day's tasks, risks and protections.", icon: HardHat },
-  { title: 'Protect the public', text: 'Fencing, signage and clean, orderly sites for neighbors and clients.', icon: TrafficCone },
+  { title: 'Brief every day', text: "Morning huddles cover the day's tasks, risks, and protections.", icon: HardHat },
+  { title: 'Protect the public', text: 'Fencing, signage, and clean, orderly sites for neighbors and clients.', icon: TrafficCone },
   { title: 'Report openly', text: 'Near misses are logged and shared so every job gets safer.', icon: ChartLine },
 ]
 
@@ -149,7 +159,3 @@ export const PROCESS_STEPS = [
   { title: 'Build', text: 'Daily progress on site and a clear report every week.' },
   { title: 'Hand over', text: 'Final walkthrough, documentation and warranty support.' },
 ]
-
-export const PROJECT_TYPES = ['Commercial', 'Residential', 'Renovation', 'Design-build', 'Other']
-export const BUDGETS = ['Under $250k', '$250k to $1M', '$1M to $5M', 'Over $5M', 'Not sure yet']
-export const TIMELINES = ['Within 3 months', '3 to 6 months', '6 to 12 months', 'Over a year']

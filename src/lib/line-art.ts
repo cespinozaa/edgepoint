@@ -1,5 +1,5 @@
 /**
- * Isometric blueprint drawings for services, projects and the contact plot.
+ * Isometric blueprint drawings for services and projects.
  * Each drawing is built from 3D lines, projected to 2D and turned into SVG paths.
  *
  * Line kinds:
@@ -8,7 +8,7 @@
  */
 
 export type LineKind = '' | 'f' | 'h' | 'b' | 'd'
-export type ArtName = 'gc' | 'db' | 'pre' | 'ti' | 'site' | 'datacenter' | 'pharma' | 'plant' | 'warehouse' | 'shop' | 'plot'
+export type ArtName = 'gc' | 'db' | 'pre' | 'ti' | 'site' | 'datacenter' | 'pharma' | 'plant' | 'warehouse' | 'shop'
 
 type Vec3 = [number, number, number]
 
@@ -345,15 +345,6 @@ const DRAWINGS: Record<ArtName, () => Sketch> = {
     o.l([[0.3, 2.45, D], [0.3, 2.15, D + 1], [W - 0.3, 2.15, D + 1], [W - 0.3, 2.45, D]])
     o.poly([[W, 0.8, 1], [W, 0.8, 3.5], [W, 2.1, 3.5], [W, 2.1, 1]], 'f').box(1.2, H, 1, 1.6, 0.7, 1.4, 'f', null)
     return o.l([[-1, 0, D + 2.2], [W + 1, 0, D + 2.2]], 'f').poly([[-1.5, 0, -1.5], [W + 1.5, 0, -1.5], [W + 1.5, 0, D + 3.5], [-1.5, 0, D + 3.5]], 'h')
-  },
-  // Contact: an empty lot with its boundary staked out
-  plot() {
-    const o = new Sketch()
-    for (let x = 0; x <= 12; x += 1.5) o.l([[x, 0, 0], [x, 0, 9]], 'f')
-    for (let z = 0; z <= 9; z += 1.5) o.l([[0, 0, z], [12, 0, z]], 'f')
-    o.poly([[2, 0, 1.5], [10.5, 0, 1.5], [10.5, 0, 7.5], [2, 0, 7.5]], 'd')
-    for (const [x, z] of [[2, 1.5], [10.5, 1.5], [10.5, 7.5], [2, 7.5]]) o.l([[x, 0, z], [x, 1.4, z]], 'b')
-    return o.l([[2, 0, 8.8], [10.5, 0, 8.8]], 'f').l([[2, 0, 8.4], [2, 0, 9.2]], 'f').l([[10.5, 0, 8.4], [10.5, 0, 9.2]], 'f')
   },
 }
 
