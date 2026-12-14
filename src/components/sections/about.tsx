@@ -200,7 +200,7 @@ function Terrain() {
   )
 }
 
-/** Consult → Plan → Build → Hand over, with a light travelling along the line. */
+/** Estimate → Coordinate → Install → Close out, with a light travelling along the line. */
 function ProcessRoute() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const tokenRef = useRef<HTMLSpanElement>(null)

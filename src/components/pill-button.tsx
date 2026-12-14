@@ -5,29 +5,37 @@ import { ArrowRight } from 'lucide-react'
 import { useFinePointer, usePrefersReducedMotion } from '@/hooks/use-media-query'
 import { cn } from '@/lib/utils'
 
+const FADE = 'transition-[background-color,color,border-color] duration-350'
+
 const pill = cva(
-  'group/btn inline-flex items-center gap-2.5 rounded-full border border-transparent text-[15px] font-medium no-underline cursor-pointer transition-[background-color,color,border-color] duration-350',
+  'group/btn relative inline-flex items-center gap-2.5 rounded-full border border-transparent text-[15px] font-medium no-underline cursor-pointer',
   {
     variants: {
       variant: {
-        light: 'bg-white text-ink hover:bg-brand-bright hover:text-white',
-        ghost: 'border-white/30 text-white hover:border-white',
-        dark: 'bg-ink text-white hover:bg-brand',
-        line: 'border-ink/14 bg-transparent text-ink hover:border-ink',
+        /* white pill whose arrow chip floods it on hover (see .pill-flood in index.css) */
+        light: 'pill-flood',
+        ghost: `${FADE} border-white/30 text-white hover:border-white`,
+        dark: `${FADE} bg-ink text-white hover:bg-brand`,
+        line: `${FADE} border-ink/14 bg-transparent text-ink hover:border-ink`,
       },
       size: {
-        md: 'min-h-[46px] px-5',
-        sm: 'min-h-[42px] px-4',
+        md: 'min-h-[46px] px-5 [--chip:17px]',
+        sm: 'min-h-[42px] px-4 [--chip:15px]',
+      },
+      /** Colour that floods a light pill on hover. Use ink on dark blue backgrounds. */
+      flood: {
+        brand: '[--flood:var(--color-brand)]',
+        ink: '[--flood:var(--color-ink)]',
       },
     },
-    defaultVariants: { variant: 'light', size: 'md' },
+    defaultVariants: { variant: 'light', size: 'md', flood: 'brand' },
   },
 )
 
 type PillButtonProps = VariantProps<typeof pill> & {
   children: ReactNode
   className?: string
-  /** Show the sliding arrow after the label. */
+  /** Show the arrow after the label (in a round chip on light pills). */
   arrow?: boolean
   /** Button leans toward the cursor (mouse and trackpad only). */
   magnetic?: boolean
@@ -37,12 +45,17 @@ type PillButtonProps = VariantProps<typeof pill> & {
   onClick?: () => void
 }
 
+const CHIP = 'relative grid size-[calc(var(--chip)*2)] shrink-0 place-items-center overflow-hidden rounded-full'
+const ARROW =
+  'size-4 transition-transform duration-0 ease-edge group-hover/btn:duration-500 group-focus-visible/btn:duration-500'
+
 /** The site's rounded "pill" button, as a link or a button. */
 export function PillButton({
   children,
   className,
-  variant,
+  variant = 'light',
   size,
+  flood,
   arrow = false,
   magnetic = false,
   href,
@@ -72,7 +85,28 @@ export function PillButton({
       }
     : undefined
 
-  const content = (
+  const light = variant === 'light'
+  const chip = light && arrow
+  // Light pills draw their content twice: ink on white, and a white copy on the
+  // flood layer that is revealed as the arrow chip swells (see .pill-flood).
+  const content = light ? (
+    <>
+      {children}
+      {chip && <span className={CHIP} />}
+      <span aria-hidden="true" className="pill-flood-fill">
+        {children}
+        {chip && (
+          <span className={CHIP}>
+            <ArrowRight strokeWidth={1.6} className={cn(ARROW, 'group-hover/btn:translate-x-6 group-focus-visible/btn:translate-x-6')} />
+            <ArrowRight
+              strokeWidth={1.6}
+              className={cn(ARROW, 'absolute -translate-x-6 group-hover/btn:translate-x-0 group-focus-visible/btn:translate-x-0')}
+            />
+          </span>
+        )}
+      </span>
+    </>
+  ) : (
     <>
       {children}
       {arrow && (
@@ -85,7 +119,7 @@ export function PillButton({
     </>
   )
   const shared = {
-    className: cn(pill({ variant, size }), className),
+    className: cn(pill({ variant, size, flood }), chip && 'gap-3 pr-[5px]', className),
     style: { x: sx, y: sy },
     onPointerMove,
     onPointerLeave,

@@ -33,7 +33,6 @@ export const HOME_BASE = { lat: 36.07, lon: -79.79 }
 // TODO: replace with Edgepoint's real profiles
 export const SOCIAL_LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-  { label: 'Instagram', href: 'https://www.instagram.com/' },
 ]
 
 export const HERO = {
@@ -43,9 +42,9 @@ export const HERO = {
 
 export const TICKER_WORDS = [
   'Specialty contracting',
-  'Design-build',
-  'Pre-construction',
-  'Interiors and renovation',
+  'Framing',
+  'Hanging',
+  'Finishing',
   'Built on precision',
   'Driven by trust',
 ]
@@ -154,8 +153,8 @@ export const VALUES = [
 ]
 
 export const PROCESS_STEPS = [
-  { title: 'Consult', text: 'We walk the site and learn your goals, budget and timeline.' },
-  { title: 'Plan', text: 'Scope, schedule, estimate and permits, settled before work starts.' },
-  { title: 'Build', text: 'Daily progress on site and a clear report every week.' },
-  { title: 'Hand over', text: 'Final walkthrough, documentation and warranty support.' },
+  { title: 'Estimate', text: 'We take off your drawings and price every line of the scope.' },
+  { title: 'Coordinate', text: 'We plan submittals and sequencing with the GC and the other trades.' },
+  { title: 'Install', text: 'Framing, drywall, lath and stucco, installed to spec and on schedule.' },
+  { title: 'Close out', text: 'Punch list, final walkthrough, turnover documents and warranty support.' },
 ]

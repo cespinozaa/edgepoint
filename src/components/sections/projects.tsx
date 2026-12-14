@@ -25,21 +25,19 @@ export function Projects() {
         {PROJECTS.map((p, i) => (
           <ProjectCard key={p.title} project={p} index={i} />
         ))}
-        <TiltCard step={2} className="justify-between gap-10 border-transparent bg-brand p-[30px]">
-          <svg viewBox="0 0 64 64" aria-hidden="true" className="size-16 fill-none stroke-white stroke-[1.2]">
-            <path d="M2 2h60v60H2z" strokeDasharray="4 4" opacity=".55" />
-            <path d="M32 18v28M18 32h28" />
-          </svg>
-          <div>
-            <h3 className="text-[clamp(30px,3.4vw,48px)] tracking-[-0.045em]">Your project could be next.</h3>
-            <p className="mt-3 max-w-[30em] text-base text-white/78">
-              We are taking on new commercial and residential work. Tell us what you are planning and we will walk the
+        <TiltCard step={2} className="border-transparent bg-brand">
+          <LineArt name="lot" className="on-brand h-[220px] px-7 pt-7 sm:h-[clamp(220px,24vw,330px)]" />
+          <div className="flex grow flex-col items-start gap-2 px-[26px] pt-[22px] pb-[26px]">
+            <span className="font-mono text-[13px] text-white/60">{String(PROJECTS.length + 1).padStart(2, '0')}</span>
+            <h3 className="text-[clamp(22px,2vw,28px)]">Your project could be next.</h3>
+            <p className="mb-3 max-w-[30em] text-[15px] text-white/78">
+              We are taking on new commercial work. Tell us what you are planning and we will walk the
               site with you.
             </p>
+            <PillButton href="#contact" arrow magnetic flood="ink" className="mt-auto">
+              Build with us
+            </PillButton>
           </div>
-          <PillButton href="#contact" arrow magnetic className="self-start">
-            Start a project
-          </PillButton>
         </TiltCard>
       </div>
     </Sheet>
