@@ -8,7 +8,7 @@
  */
 
 export type LineKind = '' | 'f' | 'h' | 'b' | 'd'
-export type ArtName = 'gc' | 'db' | 'pre' | 'ti' | 'site' | 'datacenter' | 'pharma' | 'plant' | 'warehouse' | 'shop'
+export type ArtName = 'gc' | 'db' | 'pre' | 'ti' | 'site' | 'datacenter' | 'pharma' | 'plant' | 'warehouse' | 'shop' | 'lot'
 
 type Vec3 = [number, number, number]
 
@@ -345,6 +345,28 @@ const DRAWINGS: Record<ArtName, () => Sketch> = {
     o.l([[0.3, 2.45, D], [0.3, 2.15, D + 1], [W - 0.3, 2.15, D + 1], [W - 0.3, 2.45, D]])
     o.poly([[W, 0.8, 1], [W, 0.8, 3.5], [W, 2.1, 3.5], [W, 2.1, 1]], 'f').box(1.2, H, 1, 1.6, 0.7, 1.4, 'f', null)
     return o.l([[-1, 0, D + 2.2], [W + 1, 0, D + 2.2]], 'f').poly([[-1.5, 0, -1.5], [W + 1.5, 0, -1.5], [W + 1.5, 0, D + 3.5], [-1.5, 0, D + 3.5]], 'h')
+  },
+  // Next project: an empty lot, surveyed and staked out, with the dashed footprint of a building still to come
+  lot() {
+    const o = new Sketch(), W = 12, D = 8, [x0, x1, z0, z1] = [4, 10, 1.5, 5.5]
+    // property line, a faint survey grid and dimension lines
+    o.poly([[0, 0, 0], [W, 0, 0], [W, 0, D], [0, 0, D]])
+    for (let x = 2; x < W; x += 2) o.l([[x, 0, 0], [x, 0, D]], 'f')
+    for (let z = 2; z < D; z += 2) o.l([[0, 0, z], [W, 0, z]], 'f')
+    o.l([[0, 0, D + 1], [W, 0, D + 1]], 'f').l([[W + 1, 0, 0], [W + 1, 0, D]], 'f')
+    for (const x of [0, W]) o.l([[x, 0, D + 0.6], [x, 0, D + 1.4]], 'f')
+    for (const z of [0, D]) o.l([[W + 0.6, 0, z], [W + 1.4, 0, z]], 'f')
+    // survey flags on the lot corners
+    for (const [x, z] of [[0, 0], [W, 0], [W, D], [0, D]] as const) o.l([[x, 0, z], [x, 1.9, z]]).poly([[x, 1.9, z], [x + 0.75, 1.65, z], [x, 1.4, z]], 'b')
+    // the building to come: a dashed footprint, stakes on its corners and a faint volume above
+    o.poly([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], 'd')
+    for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const) o.l([[x, 0, z], [x, 0.7, z]])
+    o.box(x0, 0, z0, x1 - x0, 3.6, z1 - z0, 'h', null)
+    // a surveyor's level on its tripod, sighting the nearest corner stake
+    const [tx, tz, th] = [2.2, 6.3, 1.9]
+    for (const [x, z] of [[1.55, 5.8], [2.95, 5.95], [2.1, 7.1]] as const) o.l([[tx, th, tz], [x, 0, z]])
+    o.box(tx - 0.3, th, tz - 0.25, 0.6, 0.45, 0.5, '', null)
+    return o.l([[tx, th + 0.22, tz], [x0, 0.7, z1]], 'h')
   },
 }
 

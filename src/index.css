@@ -219,6 +219,10 @@
     stroke-width: 1.2;
     stroke-dasharray: 5 4;
   }
+  /* on the dark blue tile, the blue accents are drawn in white */
+  .line-art.on-brand path:is([data-k="b"], [data-k="d"]) {
+    stroke: #fff;
+  }
   .line-art[data-draw="wait"] path {
     opacity: 0;
   }
@@ -250,6 +254,50 @@
   }
   .card-glow:hover::before {
     opacity: 1;
+  }
+
+  /* Light pill button: on hover its round arrow chip swells and floods the
+     pill in dark blue (or ink, via --flood), like liquid filling a capsule.
+     .pill-flood-fill is a white-text copy of the content, clipped to the
+     flood, so the label turns white exactly where the colour reaches it. */
+  .pill-flood {
+    --flood-at: calc(100% - var(--chip) - 6px) 50%;
+    background-color: #fff;
+    color: var(--color-ink);
+  }
+  .pill-flood-fill {
+    position: absolute;
+    inset: -1px;
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    padding: inherit;
+    border: inherit;
+    border-radius: inherit;
+    color: #fff;
+    background: var(--flood);
+    clip-path: circle(var(--chip) at var(--flood-at));
+    transition: clip-path 0.55s var(--ease-edge);
+    pointer-events: none;
+  }
+  /* once flooded, drop the white so no light rim shows around the edge */
+  .pill-flood:focus-visible {
+    background-color: transparent;
+    transition: background-color 0s 0.32s;
+  }
+  .pill-flood:focus-visible > .pill-flood-fill {
+    clip-path: circle(150% at var(--flood-at));
+    transition: clip-path 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .pill-flood:hover {
+      background-color: transparent;
+      transition: background-color 0s 0.32s;
+    }
+    .pill-flood:hover > .pill-flood-fill {
+      clip-path: circle(150% at var(--flood-at));
+      transition: clip-path 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
   }
 }
 

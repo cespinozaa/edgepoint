@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { PillButton } from '@/components/pill-button'
 import { CONTACT, NAV_LINKS, SOCIAL_LINKS } from '@/content'
+import { EMAIL_HREF, PHONE_HREF } from '@/lib/contact-links'
 
 const YEAR = new Date().getFullYear()
 
@@ -25,8 +26,16 @@ export function Footer() {
             ))}
           </FooterList>
           <FooterList title="Contact">
-            <li>{CONTACT.phone}</li>
-            <li>{CONTACT.email}</li>
+            <li>
+              <a href={PHONE_HREF} className={linkClass}>
+                {CONTACT.phone}
+              </a>
+            </li>
+            <li>
+              <a href={EMAIL_HREF} className={linkClass}>
+                {CONTACT.email}
+              </a>
+            </li>
             <li>{CONTACT.hours}</li>
           </FooterList>
           <FooterList title="Follow">
@@ -47,7 +56,7 @@ export function Footer() {
           {'EDGEPOINT'.split('').map((ch, i) => (
             <span
               key={i}
-              className="inline-block transition-[translate,color] duration-[700ms,400ms] ease-edge hover:-translate-y-[8%] hover:text-brand-bright"
+              className="-mr-[0.06em] inline-block pr-[0.06em] transition-[translate,color] duration-[700ms,400ms] ease-edge hover:-translate-y-[8%] hover:text-brand"
             >
               {ch}
             </span>
@@ -55,7 +64,7 @@ export function Footer() {
         </div>
 
         <div className="mt-7 flex flex-wrap justify-between gap-3 text-[13px] text-white/45">
-          <span>© {YEAR} Edgepoint. All rights reserved.</span>
+          <span>© {YEAR} Edgepoint Building Group, Inc. All rights reserved.</span>
           <a href="#top" className="hover:text-white">
             Back to top
           </a>

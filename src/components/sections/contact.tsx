@@ -4,11 +4,9 @@ import { ArrowUpRight } from 'lucide-react'
 import { ServiceAreaMap } from '@/components/dot-map'
 import { Sheet, SheetTitle } from '@/components/sheet'
 import { CONTACT, HOME_BASE, PRESIDENT } from '@/content'
+import { EMAIL_HREF, PHONE_HREF } from '@/lib/contact-links'
 import { reveal } from '@/lib/reveal'
 
-const digits = CONTACT.phone.replace(/\D/g, '')
-const PHONE_HREF = `tel:+${digits.length === 10 ? `1${digits}` : digits}`
-const EMAIL_HREF = `mailto:${CONTACT.email}`
 const [user, domain] = CONTACT.email.split('@')
 
 export function Contact() {
