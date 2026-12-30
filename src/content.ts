@@ -20,12 +20,6 @@ export const CONTACT = {
   area: 'North Carolina',
 }
 
-// TODO: replace with the president's real name
-export const PRESIDENT = {
-  name: 'Alvaro Espinoza',
-  title: 'President',
-}
-
 // TODO: set to the real office. Placeholder near Greensboro (336 area code).
 // Shown as a pulse on the service area map.
 export const HOME_BASE = { lat: 36.07, lon: -79.79 }
@@ -37,7 +31,7 @@ export const SOCIAL_LINKS = [
 
 export const HERO = {
   lines: ['Precision at', 'every edge.'],
-  lede: 'Edgepoint is a specialty contractor for commercial construction. We plan with care, build with precision and keep you informed from first survey to final walkthrough.',
+  lede: 'Edgepoint is a specialty contractor for commercial construction. We plan with care, build with precision, and keep you informed.',
 }
 
 export const TICKER_WORDS = [

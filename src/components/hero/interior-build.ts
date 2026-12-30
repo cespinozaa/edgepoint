@@ -15,28 +15,14 @@
  */
 import { clamp, easeInOut, easeOut } from '@/lib/math'
 
-export interface BuildHud {
-  phase: HTMLElement
-  countLabel: HTMLElement
-  count: HTMLElement
-  stage: HTMLElement
-  bar: HTMLElement
-  /** The readout panel; the drawing is framed to stay clear of it where it floats over the canvas. */
-  panel: HTMLElement
-}
-
 export interface InteriorBuild {
   /** Re-measure the canvas (call on resize). */
   fit(): void
   /** Advance the animation by `dt` seconds and redraw. */
   step(dt: number): void
-  /** Start the build again from an empty slab. */
-  replay(): void
   /** Cursor position over the drawing, 0..1 on each axis (0.5 = centre). */
   pointer(x: number, y: number): void
 }
-
-export const PHASES = 5
 
 // ---------------------------------------------------------------- scene ---
 
@@ -109,7 +95,6 @@ WALLS.forEach((w, wi) => {
     MEMBERS.push({ w: wi, s0: DOOR.s0, s1: DOOR.s1, y0: DOOR.h, y1: DOOR.h, start: studTime(DOOR.s1) + 0.15 })
   }
 })
-export const STUD_COUNT = MEMBERS.length
 
 // drywall sheets (4' wide, full height) ----------------------------------
 interface Sheet {
@@ -139,7 +124,6 @@ const SHEETS: Sheet[] = SHEET_ORDER.map(([w, a], k) => ({
   shape: sheetShape(w, a, a + 4),
   start: T_HANG + k * 0.3,
 }))
-export const SHEET_COUNT = SHEETS.length
 
 // finishing: taped joints and corner bead -------------------------------
 interface Joint {
@@ -158,7 +142,6 @@ const JOINT_PATHS: Omit<Joint, 'start'>[] = [
   { w: [1], path: [[1, DOOR.s0, 0], [1, DOOR.s0, DOOR.h], [1, DOOR.s1, DOOR.h], [1, DOOR.s1, 0]], bead: true },
 ]
 const JOINTS: Joint[] = JOINT_PATHS.map((j, k) => ({ ...j, start: T_FIN + k * 0.28 }))
-export const JOINT_COUNT = JOINTS.length
 /** When each wall's last joint is done, the sheet seams disappear. */
 const SMOOTH = WALLS.map((_, wi) =>
   Math.max(...JOINTS.filter((j) => j.w.includes(wi)).map((j) => j.start + JOINT_DUR)),
@@ -200,7 +183,6 @@ const TILES: Tile[] = []
     }),
   )
 }
-export const TILE_COUNT = TILES.length
 
 const TF = Math.max(...TILES.map((t) => t.start + TILE_DUR)) // the room is finished
 
@@ -218,7 +200,6 @@ const BX0 = -23, BX1 = 9, BZ0 = -53, BZ1 = 7 // footprint, 32' deep x 60' along 
 const SETBACK = 1 // level 4's glass line, behind the terrace
 const BCX = (BX0 + BX1) / 2, BCZ = (BZ0 + BZ1) / 2
 const LEVELS = [...FLOORS, ROOF]
-export const LEVEL_COUNT = LEVELS.length
 /** Where the glass is on the floor at height `y`. */
 const glassX = (y: number) => (y >= 2 * FF ? SETBACK : BX1)
 
@@ -313,7 +294,6 @@ FLOORS.forEach((y, li) => {
     OFFICES.push({ y, ceiling: [BX0, CORR[0], b, a], fixtures: [[(BX0 + CORR[0]) / 2, (a + b) / 2]], start: at(a), lit: lit(a) })
   }
 })
-export const OFFICE_COUNT = OFFICES.length
 const TB = Math.max(...OFFICES.map((o) => o.lit)) + 0.6 // every office finished and lit
 const T_FADE = TB + 2.1 // hold on the finished floors, then fade the interiors away
 const FADE_DUR = 1.4
@@ -343,9 +323,9 @@ const GN = 13 // floor grid lines each way
  * framed to fit at every angle. Without it (touch screens, reduced motion) it
  * only has to fit the gentle sway, and can be drawn larger.
  */
-export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduced: boolean, orbit: boolean): InteriorBuild {
+export function createInteriorBuild(cv: HTMLCanvasElement, reduced: boolean, orbit: boolean): InteriorBuild {
   const g = cv.getContext('2d')
-  if (!g) return { fit() {}, step() {}, replay() {}, pointer() {} }
+  if (!g) return { fit() {}, step() {}, pointer() {} }
 
   const dust: [number, number, number, number][] = []
   for (let i = 0; i < 120; i++) {
@@ -357,7 +337,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
   let yaw = YAW0, pitch = 0.3, sway = 0, pmx = 0.5, pmy = 0.5
   let cY = 1, sY = 0, cP = 1, sP = 0, fl = D, ox = 0, oy = 0, LW = 1, cw = 0, ch = 0, dpr = 1
   let bt = reduced ? TD + 5 : 0 // build clock
-  let lastHud = ''
   const sparks: { x: number; y: number; vx: number; vy: number; g: number; l: number; blue: boolean }[] = []
 
   // projection --------------------------------------------------------------
@@ -476,12 +455,8 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     cv.width = Math.round(cw * dpr)
     cv.height = Math.round(ch * dpr)
     LW = dpr > 1 ? 0.85 : 1
-    // the free area: the whole canvas, or (when the readout floats over its
-    // top right) whichever is larger of the area below it and the area left of it
+    // the area the drawing is framed into
     const L = cw * 0.04, R = cw * 0.96, T = ch * 0.05, B = ch * 0.96
-    const pr = hud.panel.getBoundingClientRect()
-    const panelBottom = pr.bottom - r.top + 16, panelLeft = pr.left - r.left - 16
-    const floats = pr.width > 0 && pr.top - r.top < ch * 0.5 && panelLeft > cw * 0.3
 
     /** Frame a box of the scene so it fits at every angle the camera can turn to. */
     const frame = (tx: number, ty: number, tz: number, d: number, p: number, xs: number[], ys: number[], zs: number[]): Rig => {
@@ -499,14 +474,8 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
           y0 = Math.min(y0, pt.y); y1 = Math.max(y1, pt.y)
         }
       }
-      const fitIn = (l: number, rr: number, t: number) => Math.min((rr - l) / (x1 - x0), (B - t) / (y1 - y0))
-      let right = R, top = T
-      if (floats) {
-        if (fitIn(L, R, panelBottom) >= fitIn(L, panelLeft, T)) top = panelBottom
-        else right = panelLeft
-      }
-      const k = fitIn(L, right, top)
-      return { tx, ty, tz, d, fl: d * k, ox: (L + right) / 2 - ((x0 + x1) / 2) * k, oy: (top + B) / 2 - ((y0 + y1) / 2) * k }
+      const k = Math.min((R - L) / (x1 - x0), (B - T) / (y1 - y0))
+      return { tx, ty, tz, d, fl: d * k, ox: (L + R) / 2 - ((x0 + x1) / 2) * k, oy: (T + B) / 2 - ((y0 + y1) / 2) * k }
     }
     roomRig = frame(0, CY, 0, D, 0.3, [-8, 8], [0, DECK], [-6, 6])
     bldgRig = frame(BCX, (GRADE + CORE.top) / 2, BCZ, D * 3, 0.38, [BX0, CANOPY.x1], [GRADE, CORE.top], [BZ0, BZ1])
@@ -606,11 +575,9 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
         }
       }
     })
-    let studsDone = 0
     for (const m of MEMBERS) {
       const p = easeOut(prog(m.start, STUD_DUR))
       if (p <= 0) continue
-      if (p >= 1) studsDone++
       const w = WALLS[m.w]
       const hb = glow(m.start, STUD_DUR)
       const dim = 1 - 0.72 * cover(m.w, (m.s0 + m.s1) / 2)
@@ -621,11 +588,9 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     }
 
     // 2. hanging: sheets come in from the room and land on the studs ---------
-    let sheetsHung = 0
     SHEETS.forEach((sh, k) => {
       const u = landed[k]
       if (u <= 0) return
-      if (u >= 1) sheetsHung++
       const w = WALLS[sh.w]
       const t = FACE + (1 - u) * 2.4
       const lift = (1 - u) * 0.5
@@ -660,11 +625,9 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     })
 
     // 3. finishing: tape runs up each joint, mud feathers out, then sanding --
-    let jointsDone = 0
     for (const j of JOINTS) {
       const tp = easeOut(prog(j.start, 0.5))
       if (tp <= 0) continue
-      if (bt >= j.start + JOINT_DUR) jointsDone++
       // stays bright until its wall is finished, then blends into the smooth wall
       const wallDone = Math.max(...j.w.map((wi) => SMOOTH[wi]))
       const fade = 1 - clamp((bt - wallDone - 0.3) / 0.9)
@@ -750,11 +713,9 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
       const mx = (f.x0 + f.x1) / 2
       for (const dx of [-0.45, 0.45]) seg([mx + dx, y + (1 - u) * 0.1, f.z0 + 0.3], [mx + dx, y + (1 - u) * 0.7, f.z1 - 0.3], 0.6, 1)
     }
-    let tilesSet = 0
     for (const t of TILES) {
       const u = easeOut(prog(t.start, TILE_DUR))
       if (u <= 0) continue
-      if (u >= 1) tilesSet++
       const y = C + 0.03 + (1 - u) * 1.4
       const tilt = (1 - u) * 0.9
       const box: V3[] = [[t.x0 + 0.05, y, t.z0 + 0.05], [t.x1 - 0.05, y, t.z0 + 0.05], [t.x1 - 0.05, y + tilt, t.z1 - 0.05], [t.x0 + 0.05, y + tilt, t.z1 - 0.05]]
@@ -768,7 +729,7 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     ctx.globalAlpha = 1
 
     // 5. the rest of the building ----------------------------------------------
-    const bd = bt > B0 - 0.1 ? building(ctx, tips) : { levels: 0, offices: 1 }
+    if (bt > B0 - 0.1) building(ctx, tips)
 
     // after the walkthrough, a laser level sweeps up the building every few seconds
     const sy = scanY()
@@ -802,11 +763,9 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
       ctx.fillStyle = s.blue && s.l > 0.55 ? `rgba(160,185,255,${s.l.toFixed(2)})` : `rgba(255,255,255,${(s.blue ? s.l : s.l * 0.6).toFixed(2)})`
       ctx.fillRect(s.x, s.y, s.blue ? 1.6 : 1.3, s.blue ? 1.6 : 1.3)
     }
-
-    updateHud(studsDone, sheetsHung, jointsDone, tilesSet, bd.levels, bd.offices)
   }
 
-  /** Draw the building around the room. Returns how many levels and offices are done. */
+  /** Draw the building around the room. */
   function building(ctx: CanvasRenderingContext2D, tips: number[]) {
     // site: a grid spreads across the ground, with the property line in blue
     const sp = easeOut(prog(T_SITE, 1.6))
@@ -837,12 +796,10 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     }
 
     // floor plates: this room's floor spreads out from under it, the others run round the edge
-    let levels = 0
     LEVELS.forEach((y, li) => {
       const start = SLAB_START[li]
       const p = easeOut(prog(start, SLAB_DUR))
       if (p <= 0) return
-      if (bt >= start + SLAB_DUR) levels++
       const hb = Math.max(glow(start, SLAB_DUR), scanAt(y))
       const a = y === ROOF ? 0.5 : 0.42
       // slab thickness below each floor; the roof gets a deeper edge instead
@@ -919,7 +876,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
 
     // fit-out: every office is finished like the first room (smooth walls, a
     // ceiling grid, lights), held for a moment, then the interiors fade away
-    let offices = 0
     const ia = interior()
     if (ia > 0) {
       AM = ia
@@ -928,7 +884,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     }
     for (const o of OFFICES) {
       const on = o.lit ? clamp((bt - o.lit) / 0.4) : 1
-      if (on >= 1) offices++
       if (ia <= 0) continue
       const u = easeOut(prog(o.start + 0.3, 0.4))
       if (u <= 0) continue
@@ -956,7 +911,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     }
     AM = 1
     ctx.globalAlpha = 1
-    return { levels, offices }
   }
 
   /** An office partition, rising from the floor, with door frames cut into it. */
@@ -999,42 +953,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
     return sy > -50 ? clamp(1 - Math.abs(sy - y) / 1.2) : 0
   }
 
-  const pad = (n: number) => String(n).padStart(2, '0')
-  function updateHud(studs: number, sheets: number, joints: number, tiles: number, levels: number, offices: number) {
-    const phase = bt < T_HANG ? 1 : bt < T_FIN ? 2 : bt < T_CEIL ? 3 : bt < TF ? 4 : 5
-    const [label, n, total] =
-      phase === 1 ? ['Studs', studs, STUD_COUNT]
-      : phase === 2 ? ['Sheets', sheets, SHEET_COUNT]
-      : phase === 3 ? ['Joints', joints, JOINT_COUNT]
-      : phase === 4 ? ['Tiles', tiles, TILE_COUNT]
-      : bt < T_ROOMS ? ['Levels', levels, LEVEL_COUNT]
-      : ['Rooms', offices, OFFICE_COUNT]
-    const stage =
-      bt < T_TRACK_F ? 'Laying out the walls'
-      : bt < T_HANG ? 'Framing metal studs'
-      : bt < T_FIN ? 'Hanging drywall'
-      : bt < T_CEIL ? 'Taping and finishing'
-      : bt < T_TILE ? 'Hanging the ceiling grid'
-      : bt < TF ? 'Setting ceiling tiles'
-      : bt < T_GLASS ? 'Raising the structure'
-      : bt < T_TOP ? 'Closing in the facade'
-      : bt < T_ROOMS ? 'Topping out'
-      : bt < T_LIGHTS ? 'Fitting out the floors'
-      : bt < TB ? 'Turning on the lights'
-      : bt < T_FADE ? 'Final walkthrough'
-      : bt < TD ? 'Handing over'
-      : 'Ready for move-in'
-    const key = `${phase}|${label}|${n}|${stage}`
-    if (key !== lastHud) {
-      lastHud = key
-      hud.phase.textContent = pad(phase)
-      hud.countLabel.textContent = label
-      hud.count.textContent = `${pad(n)} / ${pad(total)}`
-      hud.stage.textContent = stage
-    }
-    hud.bar.style.transform = `scaleX(${clamp(bt / TD).toFixed(3)})`
-  }
-
   return {
     fit,
     step(dt) {
@@ -1053,11 +971,6 @@ export function createInteriorBuild(cv: HTMLCanvasElement, hud: BuildHud, reduce
         s.l -= dt * (s.blue ? 1.4 : 0.9)
         if (s.l <= 0) sparks.splice(i, 1)
       }
-      draw()
-    },
-    replay() {
-      bt = 0
-      sparks.length = 0
       draw()
     },
     pointer(x, y) {
