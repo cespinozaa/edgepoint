@@ -24,7 +24,7 @@ export function About() {
             ))}
           </div>
         </div>
-        <Terrain />
+        <Tower />
       </div>
       <ProcessRoute />
     </Sheet>
@@ -81,8 +81,8 @@ function Statement({ text }: { text: string }) {
   )
 }
 
-/** Contour lines of a site survey. They rise to meet the cursor. */
-function Terrain() {
+/** A tower of floor plates on twisting columns. Floors near the cursor lift apart and light up. */
+function Tower() {
   const boxRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduced = usePrefersReducedMotion()
@@ -93,52 +93,82 @@ function Terrain() {
     const g = cv?.getContext('2d')
     if (!box || !cv || !g) return
 
-    let w = 0, h = 0, dpr = 1, t = 3, px = 0.5, py = 0.5, pa = 0, paTarget = 0
-    let ys = new Float32Array(0)
+    const FLOORS = 20
+    const SIDES = 48
+    const COLUMNS = [0, 6, 12, 18, 24, 30, 36, 42] // outline points at the corners and mid-sides
+    // one floor plate: a square with rounded corners (a superellipse), 1 unit from centre to side
+    const px = new Float32Array(SIDES)
+    const pz = new Float32Array(SIDES)
+    for (let k = 0; k < SIDES; k++) {
+      const a = (k / SIDES) * Math.PI * 2
+      const c = Math.cos(a), s = Math.sin(a)
+      px[k] = Math.sign(c) * Math.abs(c) ** 0.3
+      pz[k] = Math.sign(s) * Math.abs(s) ** 0.3
+    }
+    const xs = Array.from({ length: FLOORS }, () => new Float32Array(SIDES))
+    const ys = Array.from({ length: FLOORS }, () => new Float32Array(SIDES))
+    const lift = new Float32Array(FLOORS)
+
+    let w = 0, h = 0, dpr = 1, t = 4, top = 0, bottom = 0, py = 0.5, pa = 0, paTarget = 0
 
     function draw() {
       if (!w || !g) return
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, w, h)
-      const rows = 30
-      const cols = Math.max(40, Math.round(w / 6))
-      const t0 = h * 0.2
-      const bottom = h - 70
-      const span = bottom - t0
-      if (ys.length !== cols + 1) ys = new Float32Array(cols + 1)
-      for (let r = 0; r < rows; r++) {
-        const v = r / (rows - 1)
-        const base = t0 + v * span
-        const amp = span * (0.18 + 0.3 * v)
-        for (let c = 0; c <= cols; c++) {
-          const x = c / cols
-          const env = Math.exp(-(((x - 0.5) / 0.3) ** 2))
-          const n =
-            0.55 +
-            (0.45 *
-              (Math.sin(x * 7 + t * 0.5 + r * 0.42) * 0.5 +
-                Math.sin(x * 15.3 - t * 0.37 + r * 0.19) * 0.22 +
-                Math.sin(x * 3.3 + r * 0.31 + t * 0.21) * 0.6)) /
-              1.32
-          const bump = pa * Math.exp(-(((x - px) / 0.1) ** 2) - ((v - py) / 0.18) ** 2)
-          ys[c] = base - amp * (env * n + bump * 0.9)
+      const half = Math.min(w * 0.19, h * 0.21)
+      const tilt = 0.34 // how far we look down onto the plates
+      const slab = Math.max(2.5, h * 0.006) // thickness of a floor slab
+      const cx = w / 2
+      top = h * 0.08 + half * tilt
+      bottom = h * 0.92 - half * tilt - slab
+      // floors sit evenly apart, except around the cursor where they open up
+      let total = 0
+      for (let i = 0; i < FLOORS; i++) {
+        lift[i] = 1 + 1.5 * pa * Math.exp(-(((i / (FLOORS - 1) - py) / 0.09) ** 2))
+        if (i > 0) total += (lift[i] + lift[i - 1]) / 2
+      }
+      const unit = (bottom - top) / total
+      const twist = 1.25 + 0.5 * Math.sin(t * 0.3)
+      let level = bottom
+      for (let i = 0; i < FLOORS; i++) {
+        const v = i / (FLOORS - 1)
+        if (i > 0) level -= ((lift[i] + lift[i - 1]) / 2) * unit
+        const turn = t * 0.12 + v * twist
+        const size = half * (1 - 0.14 * v) * (1 + 0.035 * Math.sin(t * 0.7 - v * 6))
+        const cos = Math.cos(turn), sin = Math.sin(turn)
+        for (let k = 0; k < SIDES; k++) {
+          xs[i][k] = cx + (px[k] * cos - pz[k] * sin) * size
+          ys[i][k] = level + (px[k] * sin + pz[k] * cos) * size * tilt
         }
-        // fill below each line so nearer ridges hide the ones behind
+      }
+      // bottom floor first: each plate hides what is behind it, like the terrain lines did
+      for (let i = 0; i < FLOORS; i++) {
+        const v = i / (FLOORS - 1)
+        const near = pa * clamp(1 - Math.abs(v - py) / 0.1)
+        const lit = near > 0.3
+        const alpha = 0.18 + 0.6 * v
+        const color = lit ? `rgba(110,148,255,${(0.5 + 0.5 * near).toFixed(3)})` : `rgba(255,255,255,${alpha.toFixed(3)})`
+        // the slab's underside, then its top: only the front edge of the underside stays in view
+        for (const dy of [slab, 0]) {
+          g.beginPath()
+          g.moveTo(xs[i][0], ys[i][0] + dy)
+          for (let k = 1; k < SIDES; k++) g.lineTo(xs[i][k], ys[i][k] + dy)
+          g.closePath()
+          g.fillStyle = '#070708'
+          g.fill()
+          g.lineWidth = lit ? 1.4 : 1
+          g.strokeStyle = color
+          g.stroke()
+        }
+        if (i === FLOORS - 1) break
+        // columns up to the next floor; the next plate covers the ones at the back
         g.beginPath()
-        g.moveTo(0, ys[0])
-        for (let c = 1; c <= cols; c++) g.lineTo((c / cols) * w, ys[c])
-        g.lineTo(w, bottom + 1)
-        g.lineTo(0, bottom + 1)
-        g.closePath()
-        g.fillStyle = '#070708'
-        g.fill()
-        g.beginPath()
-        g.moveTo(0, ys[0])
-        for (let c = 1; c <= cols; c++) g.lineTo((c / cols) * w, ys[c])
-        const near = pa * clamp(1 - Math.abs(v - py) / 0.12)
-        g.lineWidth = near > 0.3 ? 1.4 : 1
-        g.strokeStyle =
-          near > 0.3 ? `rgba(110,148,255,${(0.5 + 0.5 * near).toFixed(3)})` : `rgba(255,255,255,${(0.16 + 0.6 * v).toFixed(3)})`
+        for (const k of COLUMNS) {
+          g.moveTo(xs[i][k], ys[i][k])
+          g.lineTo(xs[i + 1][k], ys[i + 1][k])
+        }
+        g.lineWidth = 1
+        g.strokeStyle = lit ? `rgba(110,148,255,${(0.35 * near + 0.2).toFixed(3)})` : `rgba(255,255,255,${(alpha * 0.5).toFixed(3)})`
         g.stroke()
       }
     }
@@ -157,8 +187,7 @@ function Terrain() {
     resize.observe(cv)
     const onMove = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect()
-      px = (e.clientX - r.left) / r.width
-      py = clamp(((e.clientY - r.top) / r.height - 0.12) / 0.72)
+      py = clamp((bottom - (e.clientY - r.top)) / (bottom - top))
       paTarget = 1
       if (reduced) {
         pa = 1
@@ -167,6 +196,10 @@ function Terrain() {
     }
     const onLeave = () => {
       paTarget = 0
+      if (reduced) {
+        pa = 0
+        draw()
+      }
     }
     box.addEventListener('pointermove', onMove)
     box.addEventListener('pointerleave', onLeave)
@@ -193,9 +226,6 @@ function Terrain() {
       className="relative m-0 min-h-[340px] overflow-hidden rounded-3xl border border-white/14 bg-[#070708] lg:min-h-[460px]"
     >
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
-      <figcaption className="absolute inset-x-[22px] bottom-5 text-sm text-white/62">
-        Every project starts with the ground it stands on.
-      </figcaption>
     </motion.figure>
   )
 }

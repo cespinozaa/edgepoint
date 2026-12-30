@@ -15,8 +15,8 @@ export function Projects() {
         <SheetTitle>Selected projects</SheetTitle>
         <motion.div {...reveal(1)}>
           <p className="max-w-[36em] text-[17px] text-white/64">
-            We are a young firm, so every project gets our full attention. Here is where we have started, and where we
-            are headed next.
+            We're a young firm, so every project gets our full attention. Here's where we've started, and where we're
+            headed next.
           </p>
         </motion.div>
       </div>
@@ -31,7 +31,7 @@ export function Projects() {
             <span className="font-mono text-[13px] text-white/60">{String(PROJECTS.length + 1).padStart(2, '0')}</span>
             <h3 className="text-[clamp(22px,2vw,28px)]">Your project could be next.</h3>
             <p className="mb-3 max-w-[30em] text-[15px] text-white/78">
-              We are taking on new commercial work. Tell us what you are planning and we will walk the
+              We're taking on new commercial work. Tell us what you're planning and we'll walk the
               site with you.
             </p>
             <PillButton href="#contact" arrow magnetic flood="ink" className="mt-auto">

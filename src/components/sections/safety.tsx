@@ -13,7 +13,7 @@ export function Safety() {
       <div>
         <SheetTitle>Safety isn't just a step. It's the standard.</SheetTitle>
         <motion.p {...reveal(1)} className="mt-6 max-w-[36em] text-[17px] text-mute">
-          Every site runs on a written safety plan, daily briefings, and a crew that is empowered to stop work when
+          Every site runs on a written safety plan, daily briefings, and a crew that's empowered to stop work when
           something isn't right.
         </motion.p>
       </div>

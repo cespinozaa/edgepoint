@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { ServiceAreaMap } from '@/components/dot-map'
 import { Sheet, SheetTitle } from '@/components/sheet'
-import { CONTACT, HOME_BASE, PRESIDENT } from '@/content'
+import { CONTACT, HOME_BASE } from '@/content'
 import { EMAIL_HREF, PHONE_HREF } from '@/lib/contact-links'
 import { reveal } from '@/lib/reveal'
 
@@ -25,8 +25,7 @@ export function Contact() {
         </div>
 
         <motion.div {...reveal(2)} className="rounded-3xl border border-ink/14 bg-white p-[clamp(24px,3vw,40px)]">
-          <p className="text-sm text-mute">{PRESIDENT.title}</p>
-          <h3 className="mt-1.5 text-[clamp(28px,2.8vw,40px)] tracking-[-0.045em]">{PRESIDENT.name}</h3>
+          <h3 className="text-[clamp(28px,2.8vw,40px)] tracking-[-0.045em]">Contact us</h3>
           <dl className="mt-6 border-t border-ink/14">
             <Row label="Phone" href={PHONE_HREF}>
               {CONTACT.phone}
@@ -36,8 +35,10 @@ export function Contact() {
               {user}@<wbr />
               {domain}
             </Row>
-            <Row label="Office hours">{CONTACT.hours}</Row>
-            <Row label="Service area">{CONTACT.area}</Row>
+          </dl>
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/14 pt-5">
+            <Detail label="Office hours">{CONTACT.hours}</Detail>
+            <Detail label="Service area">{CONTACT.area}</Detail>
           </dl>
         </motion.div>
       </div>
@@ -45,28 +46,34 @@ export function Contact() {
   )
 }
 
-/** One line of the contact card. Phone and email are links with a bigger value. */
-function Row({ label, href, children }: { label: string; href?: string; children: ReactNode }) {
+/** A phone or email line of the contact card: a big link with an arrow. */
+function Row({ label, href, children }: { label: string; href: string; children: ReactNode }) {
   return (
     <div className="border-b border-ink/14 py-4 last:border-b-0 last:pb-0">
       <dt className="text-sm text-mute">{label}</dt>
       <dd className="mt-1">
-        {href ? (
-          <a
-            href={href}
-            className="group/link flex items-center justify-between gap-3 text-[clamp(20px,1.8vw,24px)] leading-[1.2] font-bold tracking-[-0.03em] no-underline transition-colors duration-400 hover:text-brand"
-          >
-            <span className="[overflow-wrap:anywhere]">{children}</span>
-            <ArrowUpRight
-              aria-hidden="true"
-              strokeWidth={1.4}
-              className="size-6 shrink-0 text-ink/35 transition-[translate,color] duration-400 ease-edge group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-hover/link:text-brand"
-            />
-          </a>
-        ) : (
-          <span className="text-lg font-medium tracking-[-0.015em]">{children}</span>
-        )}
+        <a
+          href={href}
+          className="group/link flex items-center justify-between gap-3 text-[clamp(22px,2.2vw,30px)] leading-[1.2] font-bold tracking-[-0.03em] no-underline transition-colors duration-400 hover:text-brand"
+        >
+          <span className="[overflow-wrap:anywhere]">{children}</span>
+          <ArrowUpRight
+            aria-hidden="true"
+            strokeWidth={1.4}
+            className="size-6 shrink-0 text-ink/35 transition-[translate,color] duration-400 ease-edge group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-hover/link:text-brand"
+          />
+        </a>
       </dd>
+    </div>
+  )
+}
+
+/** A smaller detail under the links, such as office hours. */
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-mute">{label}</dt>
+      <dd className="mt-1 text-[15px] leading-[1.4] font-medium">{children}</dd>
     </div>
   )
 }
